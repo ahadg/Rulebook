@@ -1,0 +1,17 @@
+{
+  "name": "rulebook-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "mammoth": "^1.9.1",
+    "multer": "^2.0.0",
+    "pdf-parse": "^1.1.1"
+  }
+}

@@ -1,19 +1,24 @@
 import {
   Tabs,
   TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
   TabListProps,
+  TabSlot,
+  TabTrigger,
+  TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useRulebook } from '@/providers/rulebook-provider';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+const tabItems = [
+  { name: 'home', href: '/', label: 'Ask' },
+  { name: 'games', href: '/games', label: 'Games' },
+  { name: 'session', href: '/session', label: 'Session' },
+  { name: 'history', href: '/history', label: 'History' },
+] as const;
 
 export default function AppTabs() {
   return (
@@ -21,25 +26,51 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
-          </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
-          </TabTrigger>
+          {tabItems.map((tab) => (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <TabButton>{tab.label}</TabButton>
+            </TabTrigger>
+          ))}
         </CustomTabList>
       </TabList>
     </Tabs>
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+function CustomTabList(props: TabListProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+    <View {...props} style={styles.container}>
+      <ThemedView type="backgroundElement" style={styles.inner}>
+        <WebTabsMeta />
+
+        <View style={styles.tabRow}>{props.children}</View>
+
+        <WebTabsStatus />
+      </ThemedView>
+    </View>
+  );
+}
+
+function WebTabsMeta() {
+  const { selectedGame } = useRulebook();
+
+  return (
+    <View style={styles.metaBlock}>
+      <ThemedText type="eyebrow" themeColor="textSecondary">
+        Rulebook
+      </ThemedText>
+      <ThemedText type="smallBold">{selectedGame.name} active</ThemedText>
+    </View>
+  );
+}
+
+function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+  return (
+    <Pressable {...props} style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}>
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+        style={styles.tabButton}>
+        <ThemedText type="smallBold" themeColor={isFocused ? 'text' : 'textSecondary'}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -47,69 +78,67 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
   );
 }
 
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+function WebTabsStatus() {
+  const { connectionMode } = useRulebook();
 
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
-
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
+    <View style={styles.rightPill}>
+      <ThemedText type="eyebrow">
+        {connectionMode === 'connected'
+          ? 'Backend live'
+          : connectionMode === 'loading'
+            ? 'Connecting'
+            : 'Fallback mode'}
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        {connectionMode === 'connected' ? 'Rules indexed' : 'Local backup'}
+      </ThemedText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tabListContainer: {
+  container: {
     position: 'absolute',
+    top: 0,
     width: '100%',
     padding: Spacing.three,
-    justifyContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
   },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
+  inner: {
+    width: '100%',
     maxWidth: MaxContentWidth,
+    borderRadius: Radius.five,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    flexDirection: 'row',
+    gap: Spacing.two,
+    alignItems: 'center',
+    flexWrap: 'wrap',
   },
-  brandText: {
+  metaBlock: {
     marginRight: 'auto',
+    gap: 2,
+  },
+  tabRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.two,
+  },
+  rightPill: {
+    marginLeft: 'auto',
+    gap: 2,
+    alignItems: 'flex-end',
+  },
+  pressable: {
+    borderRadius: Radius.pill,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.72,
   },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
+  tabButton: {
     paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
+    paddingVertical: 12,
+    borderRadius: Radius.pill,
   },
 });

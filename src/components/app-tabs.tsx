@@ -9,22 +9,39 @@ export default function AppTabs() {
 
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      backgroundColor={colors.surface}
+      indicatorColor={colors.backgroundSelected}
+      tintColor={colors.accent}
+      labelStyle={{ selected: { color: colors.accent } }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Ask</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          sf={{ default: 'book.closed', selected: 'book.closed.fill' }}
+          md={{ default: 'menu_book', selected: 'menu_book' }}
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="games">
+        <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
+          sf={{ default: 'square.stack.3d.up', selected: 'square.stack.3d.up.fill' }}
+          md={{ default: 'stadia_controller', selected: 'stadia_controller' }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="session">
+        <NativeTabs.Trigger.Label>Session</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.3', selected: 'person.3.fill' }}
+          md={{ default: 'groups', selected: 'groups' }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="history">
+        <NativeTabs.Trigger.Label>History</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'clock.arrow.circlepath', selected: 'clock.arrow.circlepath' }}
+          md={{ default: 'history', selected: 'history' }}
         />
       </NativeTabs.Trigger>
     </NativeTabs>
